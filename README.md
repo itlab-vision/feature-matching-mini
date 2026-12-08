@@ -1,32 +1,34 @@
-# Feature Matching Mini
+# Feature Matching and Panorama Stitching Project
 
-A mini-project for image feature matching and panorama stitching. The project combines classical OpenCV algorithms with neural methods, supports PyTorch, ONNX Runtime, OpenCV DNN, and ExecuTorch, and includes samples for performance measurement and accuracy evaluation on HPatches.
-
-Run all commands below from the repository root unless stated otherwise. Replace values in angle brackets, such as `<IMAGES_DIR>`, with your own values.
+This is a repository for benchmarking and developing methods of image feature matching and panorama stitching. The project combines classical and deep-learning-based methods. We provide multiple backends for neural network inference, including PyTorch, ONNX Runtime, OpenCV DNN, and ExecuTorch. Samples for accuracy and performance evaluation on the HPatches dataset are also provided.
 
 ## Repository structure
 
-- `src/` — the main library:
-  - `feature_matcher.py` — a high-level interface for feature detection, description, and matching;
-  - `detectors.py`, `descriptors.py`, `matchers.py` — interfaces and classical implementations;
-  - `dnn_*.py` — neural extractors, matchers, and end-to-end pipelines;
-  - `algorithms.py` — the registry of methods, backends, and compatible combinations;
-  - `backend/` — adapters for PyTorch, ONNX Runtime, OpenCV DNN, and ExecuTorch.
-- `stitching/` — panorama stitching, including the detailed staged pipeline and adapters for methods from `src/`.
-- `samples/` — two-image matching, HPatches and performance benchmarks, panorama stitching, and helper scenarios.
-- `samples/configs/` — example YAML configurations for the panorama pipeline.
-- `models/` — model download and conversion scripts. Downloaded weights are not stored in Git.
-- `thirdparty/` — external method implementations included as Git submodules.
-- `tests/` — unit and integration tests, including smoke tests with real models.
-- `test_data/` — images for examples and tests.
-- `results/` — example measurement results.
-- `.github/workflows/` — CI configuration for tests and style checks.
-- `requirements.txt`, `requirements_ci.txt` — dependencies for the base and test environments.
-- `setup.cfg` — pytest and flake8 settings.
+- `src` is a directory that contains sources of the library.
+
+  - `feature_matcher.py` contains high-level wrapper interfaces for feature detection, description, and matching;
+  - `detectors.py`, `descriptors.py`, `matchers.py` includes interfaces and its implementations for classical methods;
+  - `dnn_*.py` includes neural network extractors, matchers, and end-to-end pipelines;
+  - `algorithms.py` contains a registry of methods, backends, and compatible combinations;
+  - `backend` is a directory containing adapters for PyTorch, ONNX Runtime, OpenCV DNN, and ExecuTorch.
+
+- `stitching` includes sources for panorama stitching (the detailed staged pipeline and adapters for methods from `src`).
+- `samples` is a directory that contains two-image matching, accuracy and performance benchmarks,
+  panorama stitching, and helper scenarios.
+- `samples/configs` contains example YAML configurations for the panorama pipeline.
+- `models` includes scripts to download and convert models. Downloaded weights are not stored
+  in the repository.
+- `thirdparty` is a directory containing external method implementations included as Git submodules.
+- `tests` contains unit and integration tests, including smoke tests with real models.
+- `test_data` contains images for examples and tests.
+- `results` includes an example of measurement results.
+- `.github/workflows` is a directory of CI configuration for tests and style checks.
+- `requirements.txt`, `requirements_ci.txt` contains dependencies for the base and test environments.
+- `setup.cfg` is a file with pytest and flake8 settings.
 
 ## Deployment on x86-64
 
-This template targets Linux with Python 3.12. All Python dependencies in this section are installed from pip.
+This template targets Linux with Python 3.12. All Python dependencies in this section are installed using `pip`.
 
 ### 1. Obtain the source code
 
@@ -77,11 +79,12 @@ PY
 python -c "from executorch.runtime import Runtime; print('ExecuTorch:', Runtime.get())"
 ```
 
-The project uses OpenCV 5 with contrib modules. The `cv2.xfeatures2d` module is required for some classical descriptors.
+The project uses contrib modules from OpenCV 5. The `cv2.xfeatures2d` module is required
+for some classical descriptors.
 
 ### 4. Generate accuracy, performance, and panorama results
 
-Accuracy evaluation on HPatches:
+Accuracy evaluation on the HPatches dataset:
 
 ```bash
 bash samples/run_hpatches_table.sh \
