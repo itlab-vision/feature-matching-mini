@@ -90,9 +90,9 @@ Accuracy evaluation on the HPatches dataset:
 bash samples/run_hpatches_table.sh \
   -p <HPATCHES_DIR> \
   -m <MODELS_DIR> \
-  -o results/x86/accuracy \
-  -n 116 \
-  -et 1.0 3.0 5.0 10.0
+  -o <OUTPUT_DIR> \
+  -n <ITERATIONS> \
+  -et <THRESHOLD_1> <THRESHOLD_2> ...
 ```
 
 The resulting metrics are saved to `results/x86/accuracy/hpatches_results.csv`.
@@ -103,13 +103,13 @@ Performance measurement:
 python samples/performance_benchmark_table.py \
   -i1 <IMAGE_1> \
   -i2 <IMAGE_2> \
-  -o results/x86/performance.csv \
-  -d cpu \
-  -n 10 \
+  -o <OUTPUT_FILE> \
+  -d <DEVICE> \
+  -n <ITERATIONS> \
   --methods <METHOD_1> <METHOD_2> \
   --backends <BACKEND_1> <BACKEND_2> \
   --model-dir <MODELS_DIR> \
-  --num-keypoints 512
+  --num-keypoints <KEYPOINTS>
 ```
 
 Panorama stitching:
@@ -130,12 +130,12 @@ The examples in this section are method-independent. Available method names and 
 
 ```bash
 python samples/match_cv.py \
-  -i1 test_data/box.png \
-  -i2 test_data/box_in_scene.png \
+  -i1 <IMAGE_1> \
+  -i2 <IMAGE_2> \
   -det <DETECTOR> \
   -des <DESCRIPTOR> \
   -mat <MATCHER> \
-  -s results/matches.png
+  -s <OUTPUT_FILE>
 ```
 
 The sample saves a visualization and opens it in an OpenCV window. It requires a graphical environment; on a headless server, use the benchmarks or the panorama sample instead.
@@ -146,13 +146,13 @@ The sample saves a visualization and opens it in an OpenCV window. It requires a
 python samples/performance_benchmark_table.py \
   -i1 <IMAGE_1> \
   -i2 <IMAGE_2> \
-  -o results/performance.csv \
-  -d cpu \
-  -n 10 \
+  -o <OUTPUT_FILE> \
+  -d <DEVICE> \
+  -n <ITERATIONS> \
   --methods <METHOD_1> <METHOD_2> \
   --backends <BACKEND_1> <BACKEND_2> \
   --model-dir <MODELS_DIR> \
-  --num-keypoints 512
+  --num-keypoints <KEYPOINTS>
 ```
 
 The output is a CSV file containing minimum and mean times for individual stages and the complete pipeline. Backend choices are `torch`, `onnx`, `opencv`, and `executorch`; the corresponding runtime and model files must be available.
@@ -165,18 +165,18 @@ An extracted `hpatches-sequences-release` dataset is required:
 bash samples/run_hpatches_table.sh \
   -p <HPATCHES_DIR> \
   -m <MODELS_DIR> \
-  -o results/hpatches \
-  -n 116 \
-  -et 1.0 3.0 5.0
+  -o <OUTPUT_DIR> \
+  -n <ITERATIONS> \
+  -et <THRESHOLD_1> <THRESHOLD_2> ...
 ```
 
 Where:
 
-- `<HPATCHES_DIR>` is the path to `hpatches-sequences-release`;
-- `<MODELS_DIR>` is the directory containing converted models;
-- `-n` is the number of scenes;
-- `-et` specifies pixel thresholds for metric evaluation;
-- results are saved to `results/hpatches/hpatches_results.csv`.
+- `-p`: `<HPATCHES_DIR>` is the path to `hpatches-sequences-release`;
+- `-m`: `<MODELS_DIR>` is the directory containing converted models;
+- `-n`: `<ITERATIONS>` is the number of scenes;
+- `-et`: `<THRESHOLD_1> <THRESHOLD_2> ...`  specifies pixel thresholds for metric evaluation;
+- `-o`: `<OUTPUT_DIR>` is the path to save results.
 
 For a quick check, use `-n 1`. Combinations that have already been evaluated are skipped by default; add `--no-skip` to recompute them. Use `--methods` and `--backends` of the underlying Python benchmark when a different method set is required.
 
@@ -208,7 +208,7 @@ python samples/panorama_stitching_sample.py --config results/my_panorama.yaml
 bash samples/run_performance_and_panoramas.sh \
   -i <IMAGES_DIR> \
   -m <MODELS_DIR> \
-  -o results/full_run \
+  -o <OUTPUT_DIR> \
   -n 10
 ```
 
@@ -407,12 +407,12 @@ Performance benchmark for SIFT, DISK, ALIKED, SuperPoint, and DoGHardNet with Li
 python samples/performance_benchmark_table.py \
   -i1 <IMAGE_1> \
   -i2 <IMAGE_2> \
-  -o results/riscv/performance.csv \
-  -d cpu \
-  -n 10 \
+  -o <OUTPUT_FILE> \
+  -d <DEVICE> \
+  -n <ITERATIONS> \
   --methods sift_lightglue disk_lightglue aliked_lightglue doghardnet_lightglue superpoint_lightglue \
   --backends onnx opencv executorch \
-  --model-dir models \
+  --model-dir <MODEL_DIR> \
   --num-keypoints 512
 ```
 
@@ -423,10 +423,10 @@ Accuracy evaluation on HPatches, excluding the PyTorch combinations that are pro
 ```bash
 bash samples/run_hpatches_table.sh \
   -p <HPATCHES_DIR> \
-  -m models \
-  -o results/riscv/accuracy \
-  -n 116 \
-  -et 1.0 3.0 5.0 \
+  -m <MODELS_DIR> \
+  -o <OUTPUT_DIR> \
+  -n <ITERATIONS> \
+  -et <THRESHOLD_1> <THRESHOLD_2> ... \
   --exclude-riscv-broken
 ```
 
