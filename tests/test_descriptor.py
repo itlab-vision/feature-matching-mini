@@ -10,7 +10,6 @@ from src.algorithms import (ALL_DESCRIPTORS, ALL_DETECTORS, DNN_ALGORITHMS, get_
                             get_default_backend)
 import src.backend.opencv.model_wrapper  # noqa: F401
 import src.backend.opencv.inference_api  # noqa: F401
-import src.backend.io_adapter  # noqa: F401
 import src.backend.onnx.model_wrapper  # noqa: F401
 import src.backend.onnx.inference_api  # noqa: F401
 import src.backend.io_adapter  # noqa: F401

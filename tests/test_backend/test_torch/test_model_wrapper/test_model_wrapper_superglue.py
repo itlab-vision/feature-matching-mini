@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 import torch
 from unittest.mock import MagicMock, patch
@@ -67,3 +68,28 @@ class TestSuperGlueTorchModelWrapper:
             "match_threshold": 0.1
         })
         assert result == {"model": mock_model}
+
+    def test_call(self, wrapper, mock_model):
+        features = {
+            "keypoints": np.ones((3, 2), dtype=np.float32),
+            "descriptors": np.ones((3, 4), dtype=np.float32),
+            "scores": np.ones(3, dtype=np.float32),
+            "height": 8, "width": 10,
+        }
+        mock_model.return_value = {
+            "matches0": torch.tensor([[2, -1, 3]]),
+            "matching_scores0": torch.tensor([[0.75, 0.0, 0.5]]),
+        }
+
+        result = wrapper.call({"features0": features, "features1": features})
+
+        data = mock_model.call_args.args[0]
+        assert data["descriptors0"].shape == (1, 4, 3)
+        assert data["image1"].shape == (1, 1, 8, 10)
+        np.testing.assert_array_equal(result["matches"], [[0, 2]])
+        np.testing.assert_array_equal(result["scores"], [0.75])
+
+    def test_call_error(self, wrapper, mock_logger):
+        with pytest.raises(KeyError, match="features0"):
+            wrapper.call({})
+        mock_logger.error.assert_called_once()

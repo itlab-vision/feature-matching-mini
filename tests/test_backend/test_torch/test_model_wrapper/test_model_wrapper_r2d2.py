@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 import torch
 
@@ -132,3 +133,25 @@ class TestR2D2TorchModelWrapperLoad:
             "Loading R2D2 weights from "
             "thirdparty/r2d2/models/r2d2_WASF_N16.pt"
         )
+
+
+class TestR2D2TorchModelWrapperCall:
+    @patch("src.backend.torch.model_wrapper.r2d2.extract_multiscale")
+    def test_call_preprocesses_image_and_converts_outputs(self, extract, wrapper, model_outputs):
+        extract.return_value = model_outputs
+
+        result = wrapper.call({"image": np.zeros((8, 10, 3), dtype=np.uint8)})
+
+        model, image, nms = extract.call_args.args
+        assert model is wrapper._model
+        assert image.shape == (1, 3, 8, 10)
+        assert nms is wrapper._nms
+        np.testing.assert_array_equal(result["keypoints"], model_outputs[0][:, :2].numpy())
+        np.testing.assert_array_equal(result["descriptors"], model_outputs[1].numpy())
+        np.testing.assert_array_equal(result["scores"], model_outputs[2].numpy())
+
+    @patch("src.backend.torch.model_wrapper.r2d2.extract_multiscale", side_effect=RuntimeError("boom"))
+    def test_call_logs_and_reraises_model_error(self, extract, wrapper):
+        with pytest.raises(RuntimeError, match="boom"):
+            wrapper.call({"image": np.zeros((8, 10, 3), dtype=np.uint8)})
+        wrapper._logger.warning.assert_called_once_with("R2D2 inference failed (likely 0 points): boom")

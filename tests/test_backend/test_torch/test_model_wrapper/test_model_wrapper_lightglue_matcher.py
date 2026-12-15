@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 import torch
 
@@ -33,39 +34,26 @@ def wrapper(mock_logger, descriptor_class):
 @pytest.fixture
 def features0():
     return {
-        "keypoints": torch.rand(10, 2),
-        "descriptors": torch.rand(10, 256),
-        "scores": torch.rand(10),
-        "image_size": torch.tensor([100, 100]),
+        "keypoints": np.random.rand(10, 2),
+        "descriptors": np.random.rand(10, 256),
+        "scores": np.random.rand(10),
+        "image_size": np.array([[100, 100]]),
     }
 
 
 @pytest.fixture
 def features1():
     return {
-        "keypoints": torch.rand(8, 2),
-        "descriptors": torch.rand(8, 256),
-        "scores": torch.rand(8),
-        "image_size": torch.tensor([100, 100]),
+        "keypoints": np.random.rand(8, 2),
+        "descriptors": np.random.rand(8, 256),
+        "scores": np.random.rand(8),
+        "image_size": np.array([[100, 100]]),
     }
 
 
 @pytest.fixture
 def matcher_inputs(features0, features1):
-    return {
-        "image0": {
-            "keypoints": features0["keypoints"].unsqueeze(0),
-            "descriptors": features0["descriptors"].unsqueeze(0),
-            "keypoint_scores": features0["scores"].unsqueeze(0),
-            "image_size": features0["image_size"],
-        },
-        "image1": {
-            "keypoints": features1["keypoints"].unsqueeze(0),
-            "descriptors": features1["descriptors"].unsqueeze(0),
-            "keypoint_scores": features1["scores"].unsqueeze(0),
-            "image_size": features1["image_size"],
-        },
-    }
+    return {"features0": features0, "features1": features1}
 
 
 class TestLightGlueTorchModelWrapperLoad:
@@ -115,3 +103,27 @@ class TestLightGlueTorchModelWrapperLoad:
 
         wrapper.load()
         wrapper._logger.info.assert_called()
+
+
+class TestLightGlueTorchModelWrapperCall:
+    @pytest.mark.parametrize("count", [0, 2])
+    def test_call_converts_pair_input_and_output(self, wrapper, matcher_inputs, count):
+        matches = torch.arange(count * 2).reshape(1, count, 2)
+        scores = torch.ones(1, count)
+
+        def infer(data):
+            assert not torch.is_grad_enabled()
+            for i in range(2):
+                assert data[f"image{i}"]["keypoints"].shape == (1, 10 - 2 * i, 2)
+            return {"matches": matches, "scores": scores}
+
+        wrapper._model = MagicMock(side_effect=infer)
+        result = wrapper.call(matcher_inputs)
+        np.testing.assert_array_equal(result["matches"], matches.numpy()[0])
+        np.testing.assert_array_equal(result["scores"], scores.numpy()[0])
+
+    def test_call_logs_and_reraises_model_error(self, wrapper, matcher_inputs):
+        wrapper._model = MagicMock(side_effect=RuntimeError("boom"))
+        with pytest.raises(RuntimeError, match="boom"):
+            wrapper.call(matcher_inputs)
+        wrapper._logger.error.assert_called_once_with("LightGlue inference error: boom")

@@ -10,7 +10,6 @@ from src.algorithms import (DESCRIPTOR_MATCHER_COMPATIBILITY, DETECTOR_DESCRIPTO
                             get_compatible_descriptors, get_compatible_matchers)
 import src.backend.opencv.model_wrapper  # noqa: F401
 import src.backend.opencv.inference_api  # noqa: F401
-import src.backend.io_adapter  # noqa: F401
 import src.backend.onnx.model_wrapper  # noqa: F401
 import src.backend.onnx.inference_api  # noqa: F401
 import src.backend.io_adapter  # noqa: F401

@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 import torch
 
@@ -80,3 +81,25 @@ class TestXFeatTorchModelWrapperLoad:
         mock_xfeat_model.return_value = mock_model
         wrapper.load()
         wrapper._logger.info.assert_called_once_with(f"Loading XFeat weights onto {wrapper._device}")
+
+
+class TestXFeatTorchModelWrapperCall:
+    def test_call_converts_image_and_returns_numpy_features(self, wrapper, model_output):
+        def infer(image, top_k):
+            assert not torch.is_grad_enabled()
+            assert image.shape == (1, 3, 8, 10)
+            assert top_k == 256
+            return [model_output]
+
+        wrapper._model.detectAndCompute.side_effect = infer
+        result = wrapper.call({"image": np.zeros((8, 10, 3), dtype=np.uint8)})
+
+        assert set(result) == set(model_output)
+        for key, value in result.items():
+            np.testing.assert_array_equal(value, model_output[key].numpy())
+
+    def test_call_logs_and_reraises_model_error(self, wrapper):
+        wrapper._model.detectAndCompute.side_effect = RuntimeError("boom")
+        with pytest.raises(RuntimeError, match="boom"):
+            wrapper.call({"image": np.zeros((8, 10, 3), dtype=np.uint8)})
+        wrapper._logger.warning.assert_called_once_with("XFeat inference error: boom")

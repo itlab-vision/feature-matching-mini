@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock, patch
 
+import numpy as np
 import pytest
 import torch
 
@@ -95,3 +96,29 @@ class TestD2NetTorchModelWrapperLoad:
 
         model.to.assert_called_once_with(wrapper._device)
         model.eval.assert_called_once()
+
+
+class TestD2NetTorchModelWrapperCall:
+    @patch("src.backend.torch.model_wrapper.d2net.process_multiscale")
+    def test_call_preprocesses_image_and_returns_numpy_features(self, process, wrapper):
+        process.return_value = (np.array([[1, 2, 3]]), np.array([0.8]), np.ones((1, 4)))
+
+        result = wrapper.call({"image": np.zeros((8, 10, 3), dtype=np.uint8)})
+
+        tensor, model = process.call_args.args
+        assert tensor.shape == (1, 3, 8, 10)
+        assert model is wrapper._model
+        assert process.call_args.kwargs == {"scales": [1]}
+        np.testing.assert_array_equal(result["keypoints"], [[2, 1]])
+        np.testing.assert_array_equal(result["descriptors"], np.ones((1, 4)))
+        np.testing.assert_array_equal(result["scores"], [0.8])
+
+    @patch("src.backend.torch.model_wrapper.d2net.process_multiscale", side_effect=RuntimeError("boom"))
+    def test_call_logs_and_reraises_inference_error(self, process, wrapper, mock_logger):
+        with pytest.raises(RuntimeError, match="boom"):
+            wrapper.call({"image": np.zeros((8, 10, 3), dtype=np.uint8)})
+        mock_logger.error.assert_called_once_with("D2-Net inference error: boom")
+
+    def test_call_missing_image_reraises_error(self, wrapper):
+        with pytest.raises(KeyError, match="image"):
+            wrapper.call({})
