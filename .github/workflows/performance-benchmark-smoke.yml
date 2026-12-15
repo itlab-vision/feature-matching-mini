@@ -20,7 +20,7 @@ jobs:
           cache-dependency-path: requirements_ci.txt
       - name: Install test dependencies
         run: python -m pip install -r requirements_ci.txt
-      - name: Run performance benchmark 
+      - name: Run performance benchmark
         run: |
           python -m pytest -v \
              tests/test_performance_benchmark_smoke.py::test_pipeline_performance_cli \
