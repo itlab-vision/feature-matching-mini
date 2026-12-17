@@ -1,0 +1,496 @@
+input = "../../3D-Front"
+output = "../../dataset_panorama"
+input_format = "models"
+
+[defaults.camera]
+position_relative = [0.50, 0.53, 0.40] # Доли габаритов сцены по XYZ. Поиск может сдвинуть XY.
+focal_mm = 17.0 # Фокусное расстояние в мм. Увеличение сужает поле зрения.
+sensor_width_mm = 36.0 # Ширина сенсора в мм. Увеличение расширяет поле зрения.
+view_count = 12 # Число кадров за 360 градусов. Равномерный шаг 360 / view_count.
+yaw_start_deg = 0.0 # Азимут кадра 000.
+yaw_direction = "right" # Кадры идут слева направо по GT-панораме.
+pitch_deg = 0.0 # Вертикальный наклон кадра. Положительный угол направляет камеру вверх.
+roll_deg = 0.0 # Наклон кадра вокруг оптической оси.
+min_neighbor_overlap = 0.15 # Минимальное перекрытие соседей в обоих направлениях, включая последний и первый.
+
+[defaults.render]
+frame_size = [512, 384] # Ширина и высота перспективного кадра в пикселях.
+panorama_size = [1024, 512] # Ширина и высота GT-панорамы в пикселях, соотношение 2:1.
+samples = 16 # Лимит выборок Cycles на пиксель. Больше выборок обычно дают меньше шума.
+seed = 42 # Начальное число генератора случайных выборок Cycles.
+denoise = true # Включает подавление шума Cycles.
+device = "CPU" # Устройство рендера. "GPU" требует доступного устройства Cycles.
+
+[defaults.lighting]
+world_color = [1.0, 1.0, 1.0] # RGB фона и света окружения.
+world_strength = 0.35 # Интенсивность окружения.
+exposure = 0.0 # Поправка общей экспозиции в ступенях EV.
+imported_light_scale = 1.0 # Множитель мощности импортированных объектов Light.
+use_room_height = true # Ставить площадные источники по высоте между найденным полом и потолком.
+
+[[defaults.lighting.area_lights]]
+position = [0.48, 0.28, 0.91] # Координаты источника в долях габаритов по XYZ.
+target = [0.50, 0.42, 0.16] # Точка, на которую направлен свет, в тех же координатах.
+size = 0.65 # Сторона квадратного источника в долях высоты сцены.
+power = 42.0 # Коэффициент мощности.
+color = [1.0, 0.93, 0.85] # RGB света.
+
+[[defaults.lighting.area_lights]]
+position = [0.48, 0.75, 0.91]
+target = [0.45, 0.63, 0.2]
+size = 0.65
+power = 38.0
+color = [0.82, 0.9, 1.0]
+
+[defaults.surface_palettes]
+seed = 46 # Детерминированный выбор узоров для каждой сцены.
+
+[[defaults.surface_palettes.floor]]
+name = "Натуральный дуб"
+pattern = "planks"
+repeat = 3.0
+roughness = 0.46
+color_low = [0.23, 0.14, 0.075]
+color_high = [0.53, 0.34, 0.18]
+
+[[defaults.surface_palettes.floor]]
+name = "Тёмный орех"
+pattern = "planks"
+repeat = 4.5
+roughness = 0.38
+color_low = [0.08, 0.038, 0.019]
+color_high = [0.30, 0.16, 0.08]
+
+[[defaults.surface_palettes.floor]]
+name = "Светлый ясень"
+pattern = "planks"
+repeat = 2.4
+roughness = 0.59
+color_low = [0.42, 0.32, 0.21]
+color_high = [0.76, 0.63, 0.47]
+
+[[defaults.surface_palettes.floor]]
+name = "Песочная плитка"
+pattern = "tiles"
+repeat = 2.2
+roughness = 0.36
+color_low = [0.42, 0.31, 0.22]
+color_high = [0.69, 0.57, 0.43]
+
+[[defaults.surface_palettes.floor]]
+name = "Серая плитка"
+pattern = "tiles"
+repeat = 3.4
+roughness = 0.55
+color_low = [0.23, 0.26, 0.27]
+color_high = [0.51, 0.54, 0.54]
+
+[[defaults.surface_palettes.floor]]
+name = "Линолеум без рисунка"
+pattern = "solid"
+repeat = 1
+roughness = 0.61
+color_low = [0.39, 0.41, 0.37]
+
+[[defaults.surface_palettes.floor]]
+name = "Шлифованный бетон"
+pattern = "noise"
+repeat = 5.5
+roughness = 0.62
+color_low = [0.24, 0.25, 0.26]
+color_high = [0.48, 0.49, 0.48]
+relief = 0.003
+grain_scale = 72
+
+[[defaults.surface_palettes.floor]]
+name = "Терраццо с цветной крошкой"
+pattern = "terrazzo"
+repeat = 26
+roughness = 0.32
+color_low = [0.67, 0.61, 0.52]
+color_high = [0.22, 0.16, 0.12]
+
+[[defaults.surface_palettes.floor]]
+name = "Мрамор с тонкими прожилками"
+pattern = "veins"
+repeat = 3.2
+roughness = 0.23
+color_low = [0.73, 0.75, 0.74]
+color_high = [0.24, 0.29, 0.32]
+angle_deg = 32
+
+[[defaults.surface_palettes.floor]]
+name = "Шахматная керамика"
+pattern = "checks"
+repeat = 6.2
+roughness = 0.36
+color_low = [0.12, 0.15, 0.16]
+color_high = [0.72, 0.71, 0.63]
+
+[[defaults.surface_palettes.floor]]
+name = "Диагональная каменная плитка"
+pattern = "diamonds"
+repeat = 1.8
+roughness = 0.72
+color_low = [0.24, 0.27, 0.24]
+color_high = [0.54, 0.57, 0.51]
+joint_color = [0.13, 0.15, 0.13]
+relief = 0.009
+
+[[defaults.surface_palettes.floor]]
+name = "Клинкер со смещёнными рядами"
+pattern = "brick"
+repeat = 3.4
+roughness = 0.79
+color_low = [0.23, 0.09, 0.045]
+color_high = [0.46, 0.24, 0.12]
+cell_size = [0.52, 0.22]
+joint_color = [0.28, 0.24, 0.18]
+joint_width = 0.009
+relief = 0.014
+
+[[defaults.surface_palettes.floor]]
+name = "Пробка с мелкими вкраплениями"
+pattern = "speckle"
+repeat = 58
+roughness = 0.78
+color_low = [0.46, 0.27, 0.13]
+color_high = [0.17, 0.08, 0.033]
+relief = 0.006
+grain_scale = 110
+
+[[defaults.surface_palettes.floor]]
+name = "Тканое напольное покрытие"
+pattern = "weave"
+repeat = 12
+roughness = 0.94
+color_low = [0.26, 0.23, 0.19]
+color_high = [0.44, 0.4, 0.34]
+relief = 0.009
+
+[[defaults.surface_palettes.floor]]
+name = "Узорчатая цементная плитка"
+pattern = "rosettes"
+repeat = 9
+roughness = 0.71
+color_low = [0.52, 0.58, 0.6]
+color_high = [0.19, 0.3, 0.38]
+angle_deg = 45
+
+[[defaults.surface_palettes.wall]]
+name = "Песочные обои с вертикальными полосами"
+pattern = "stripes"
+pattern_plane = "wall"
+repeat = 2.7
+roughness = 0.82
+color_low = [0.39, 0.29, 0.19]
+color_high = [0.68, 0.56, 0.40]
+
+[[defaults.surface_palettes.wall]]
+name = "Шалфейные обои в ромб"
+pattern = "diamonds"
+pattern_plane = "wall"
+repeat = 3.2
+roughness = 0.88
+color_low = [0.23, 0.36, 0.27]
+color_high = [0.37, 0.52, 0.38]
+joint_color = [0.66, 0.71, 0.51]
+
+[[defaults.surface_palettes.wall]]
+name = "Серо-голубые обои в горошек"
+pattern = "dots"
+pattern_plane = "wall"
+repeat = 7.5
+roughness = 0.9
+color_low = [0.25, 0.35, 0.47]
+color_high = [0.67, 0.77, 0.84]
+
+[[defaults.surface_palettes.wall]]
+name = "Терракотовые обои с узкими полосами"
+pattern = "stripes"
+pattern_plane = "wall"
+repeat = 4.1
+roughness = 0.73
+color_low = [0.42, 0.23, 0.16]
+color_high = [0.67, 0.41, 0.30]
+
+[[defaults.surface_palettes.wall]]
+name = "Гладкая матовая краска"
+pattern = "solid"
+repeat = 1
+roughness = 0.86
+color_low = [0.74, 0.72, 0.65]
+
+[[defaults.surface_palettes.wall]]
+name = "Мелкозернистая штукатурка"
+pattern = "solid"
+repeat = 1
+roughness = 0.95
+color_low = [0.62, 0.59, 0.53]
+relief = 0.009
+grain_scale = 80
+
+[[defaults.surface_palettes.wall]]
+name = "Известковая побелка с разводами"
+pattern = "noise"
+repeat = 4.5
+roughness = 0.92
+color_low = [0.59, 0.52, 0.43]
+color_high = [0.82, 0.75, 0.65]
+relief = 0.005
+grain_scale = 58
+
+[[defaults.surface_palettes.wall]]
+name = "Льняные обои"
+pattern = "weave"
+pattern_plane = "wall"
+repeat = 16
+roughness = 0.92
+color_low = [0.35, 0.29, 0.23]
+color_high = [0.63, 0.55, 0.44]
+relief = 0.006
+
+[[defaults.surface_palettes.wall]]
+name = "Обои с волнистой линией"
+pattern = "waves"
+pattern_plane = "wall"
+repeat = 2.2
+roughness = 0.83
+color_low = [0.43, 0.49, 0.54]
+color_high = [0.69, 0.74, 0.74]
+angle_deg = 10
+
+[[defaults.surface_palettes.wall]]
+name = "Обои с четырёхлепестковым орнаментом"
+pattern = "rosettes"
+pattern_plane = "wall"
+repeat = 8.5
+roughness = 0.78
+color_low = [0.31, 0.23, 0.34]
+color_high = [0.65, 0.53, 0.6]
+
+[[defaults.surface_palettes.wall]]
+name = "Красная кирпичная кладка"
+pattern = "brick"
+pattern_plane = "wall"
+repeat = 3.8
+roughness = 0.92
+color_low = [0.27, 0.077, 0.043]
+color_high = [0.52, 0.22, 0.12]
+cell_size = [0.58, 0.23]
+joint_color = [0.38, 0.33, 0.28]
+joint_width = 0.012
+relief = 0.014
+grain_scale = 65
+
+[[defaults.surface_palettes.wall]]
+name = "Глазурованная плитка кабанчик"
+pattern = "brick"
+pattern_plane = "wall"
+repeat = 4.8
+roughness = 0.28
+color_low = [0.57, 0.67, 0.64]
+color_high = [0.75, 0.8, 0.75]
+cell_size = [0.62, 0.24]
+joint_color = [0.2, 0.28, 0.28]
+joint_width = 0.009
+relief = 0.011
+
+[[defaults.surface_palettes.wall]]
+name = "Окрашенные дощатые панели"
+pattern = "planks"
+pattern_plane = "wall"
+repeat = 2
+roughness = 0.67
+color_low = [0.42, 0.47, 0.45]
+color_high = [0.63, 0.66, 0.59]
+angle_deg = 90
+cell_size = [1.6, 0.17]
+joint_color = [0.25, 0.31, 0.28]
+row_offset = 0
+relief = 0.01
+
+[[defaults.surface_palettes.wall]]
+name = "Обои с мелкими крапинками"
+pattern = "speckle"
+repeat = 46
+roughness = 0.91
+color_low = [0.7, 0.57, 0.49]
+color_high = [0.4, 0.27, 0.23]
+
+[[defaults.surface_palettes.wall]]
+name = "Клетчатые обои"
+pattern = "checks"
+pattern_plane = "wall"
+repeat = 9
+roughness = 0.87
+color_low = [0.48, 0.38, 0.31]
+color_high = [0.64, 0.55, 0.46]
+
+[[defaults.surface_palettes.ceiling]]
+name = "Кремовый потолок с диагональной сеткой"
+pattern = "diamonds"
+repeat = 1.8
+roughness = 0.93
+color_low = [0.73, 0.70, 0.61]
+color_high = [0.92, 0.89, 0.82]
+joint_color = [0.32, 0.28, 0.22]
+
+[[defaults.surface_palettes.ceiling]]
+name = "Белые потолочные кассеты с квадратной сеткой"
+pattern = "tiles"
+repeat = 2.6
+roughness = 0.96
+color_low = [0.76, 0.80, 0.83]
+color_high = [0.94, 0.96, 0.98]
+joint_color = [0.33, 0.37, 0.42]
+
+[[defaults.surface_palettes.ceiling]]
+name = "Светлые потолочные рейки"
+pattern = "stripes"
+repeat = 2.1
+roughness = 0.85
+color_low = [0.58, 0.61, 0.60]
+color_high = [0.79, 0.81, 0.79]
+
+[[defaults.surface_palettes.ceiling]]
+name = "Гладкая белая краска"
+pattern = "solid"
+repeat = 1
+roughness = 0.88
+color_low = [0.87, 0.87, 0.84]
+
+[[defaults.surface_palettes.ceiling]]
+name = "Матовая зернистая штукатурка"
+pattern = "solid"
+repeat = 1
+roughness = 0.97
+color_low = [0.78, 0.76, 0.69]
+relief = 0.012
+grain_scale = 75
+
+[[defaults.surface_palettes.ceiling]]
+name = "Известковая побелка"
+pattern = "noise"
+repeat = 5.2
+roughness = 0.94
+color_low = [0.7, 0.69, 0.63]
+color_high = [0.88, 0.85, 0.8]
+relief = 0.007
+grain_scale = 64
+
+[[defaults.surface_palettes.ceiling]]
+name = "Перфорированные акустические панели"
+pattern = "dots"
+repeat = 27
+roughness = 0.93
+color_low = [0.73, 0.76, 0.76]
+color_high = [0.23, 0.27, 0.27]
+relief = 0.005
+
+[[defaults.surface_palettes.ceiling]]
+name = "Рельефные декоративные розетки"
+pattern = "rosettes"
+repeat = 5.5
+roughness = 0.91
+color_low = [0.69, 0.64, 0.56]
+color_high = [0.88, 0.84, 0.75]
+angle_deg = 45
+relief = 0.017
+
+[[defaults.surface_palettes.ceiling]]
+name = "Длинные панели из белёного дерева"
+pattern = "planks"
+repeat = 1.9
+roughness = 0.7
+color_low = [0.58, 0.53, 0.43]
+color_high = [0.83, 0.77, 0.63]
+cell_size = [1.65, 0.19]
+joint_color = [0.32, 0.27, 0.2]
+relief = 0.009
+
+[[defaults.surface_palettes.ceiling]]
+name = "Прямоугольные кессоны"
+pattern = "tiles"
+repeat = 1.25
+roughness = 0.87
+color_low = [0.68, 0.67, 0.59]
+color_high = [0.83, 0.82, 0.75]
+cell_size = [0.74, 0.52]
+joint_color = [0.39, 0.39, 0.33]
+joint_width = 0.026
+relief = 0.026
+
+[[defaults.surface_palettes.ceiling]]
+name = "Мелкая тканая панель"
+pattern = "weave"
+repeat = 11
+roughness = 0.96
+color_low = [0.56, 0.52, 0.43]
+color_high = [0.76, 0.71, 0.59]
+relief = 0.01
+
+[[defaults.surface_palettes.ceiling]]
+name = "Панели с волнистыми бороздками"
+pattern = "waves"
+repeat = 3.6
+roughness = 0.82
+color_low = [0.62, 0.66, 0.65]
+color_high = [0.81, 0.84, 0.81]
+relief = 0.018
+
+[[defaults.surface_palettes.ceiling]]
+name = "Панели с минеральными крапинками"
+pattern = "speckle"
+repeat = 34
+roughness = 0.95
+color_low = [0.81, 0.79, 0.73]
+color_high = [0.56, 0.54, 0.48]
+relief = 0.004
+
+[[defaults.surface_palettes.ceiling]]
+name = "Тонкие мраморные прожилки"
+pattern = "veins"
+repeat = 2.2
+roughness = 0.56
+color_low = [0.82, 0.82, 0.78]
+color_high = [0.6, 0.63, 0.6]
+angle_deg = 28
+
+[[defaults.surface_palettes.ceiling]]
+name = "Матовая шахматная раскладка"
+pattern = "checks"
+repeat = 4.6
+roughness = 0.89
+color_low = [0.72, 0.73, 0.72]
+color_high = [0.85, 0.84, 0.8]
+
+
+[variants.neutral]
+
+[variants.warm_offset.camera]
+position_relative = [0.61, 0.48, 0.62]
+focal_mm = 21.0
+view_count = 16
+yaw_start_deg = 16.0
+pitch_deg = -4.0
+roll_deg = 2.0
+
+[variants.warm_offset.lighting]
+world_strength = 0.2
+world_color = [0.82, 0.90, 1.0]
+exposure = 0.25
+
+[[variants.warm_offset.lighting.area_lights]]
+position = [0.48, 0.26, 0.88]
+target = [0.54, 0.47, 0.25]
+size = 0.52
+power = 60.0
+color = [1.0, 0.63, 0.39]
+
+[[variants.warm_offset.lighting.area_lights]]
+position = [0.52, 0.78, 0.9]
+target = [0.49, 0.62, 0.30]
+size = 0.68
+power = 26.0
+color = [1.0, 0.8, 0.64]
