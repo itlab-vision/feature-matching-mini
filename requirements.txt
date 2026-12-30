@@ -1,4 +1,4 @@
 flake8==7.3.0
-opencv-python
-opencv-contrib-python
-matplotlib
+opencv-python==5.1.0.95
+opencv-contrib-python==5.1.0.95
+matplotlib==3.11.2
